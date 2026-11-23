@@ -10,9 +10,26 @@ java {
         languageVersion = JavaLanguageVersion.of(25)
     }
 }
+
+repositories {
+    // Use Nexus as proxy for all dependency resolution
+    maven {
+        name = 'Nexus'
+        url = providers.gradleProperty('nexusProxyUrl').getOrElse('http://localhost:8081/repository/maven-public/')
+        allowInsecureProtocol = true
+        credentials {
+            username = providers.gradleProperty('nexusUsername').getOrNull()
+            password = providers.gradleProperty('nexusPassword').getOrNull()
+        }
+    }
+    mavenCentral() // fallback
+    mavenLocal()
+}
+
 dependencyManagement {
     imports {
         mavenBom 'org.springframework.boot:spring-boot-dependencies:4.1.1'
+        mavenBom 'kh.edu.istad:istad-bom:1.0.0'
     }
 }
 dependencies {
