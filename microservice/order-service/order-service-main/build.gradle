@@ -6,12 +6,12 @@ plugins {
 dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webflux-api:3.2.0'
     implementation 'org.springframework.cloud:spring-cloud-starter-consul-discovery'
-    implementation 'kh.edu.istad:order-domain-core'
-    implementation 'kh.edu.istad:order-application-service'
-    implementation 'kh.edu.istad:order-service-message'
-    implementation 'kh.edu.istad:order-service-persistence'
-    implementation 'kh.edu.istad:order-service-restapi'
-    implementation 'kh.edu.istad:order-service-client'
+    implementation project(':order-service-domain:order-domain-core')
+    implementation project(':order-service-domain:order-application-service')
+    implementation project(':order-service-message')
+    implementation project(':order-service-persistence')
+    implementation project(':order-service-restapi')
+    implementation project(':order-service-client')
     implementation 'org.springframework.cloud:spring-cloud-starter-consul-config'
     compileOnly 'org.projectlombok:lombok:1.18.48'
     annotationProcessor 'org.projectlombok:lombok:1.18.48'
