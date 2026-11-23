@@ -16,6 +16,8 @@ dependencies {
     constraints {
         api 'kh.edu.istad:istad-common-domain:1.0.4'
         api 'kh.edu.istad:istad-common-swagger:1.0.5'
+        api 'kh.edu.istad:istad-common-webflux:1.0.0'
+        api 'kh.edu.istad:istad-common-restapi:1.0.0'
     }
 }
 
