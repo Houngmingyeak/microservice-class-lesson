@@ -3,6 +3,7 @@ java-language-version = "25"
 spring-boot-gradle-plugin = "4.1.1"
 dependency-management-plugin = "1.1.7"
 spring-doc-openapi = "3.2.0"
+istad-bom = "1.0.0"
 
 [libraries]
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot-gradle-plugin" }
@@ -10,6 +11,13 @@ dependency-management-plugin = { module = "io.spring.gradle:dependency-managemen
 spring-boot-starter-data-r2dbc = { module = "org.springframework.boot:spring-boot-starter-data-r2dbc" }
 
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "spring-doc-openapi" }
+
+# ISTAD BOM
+istad-bom = { module = "kh.edu.istad:istad-bom", version.ref = "istad-bom" }
+
+# ISTAD COMMON
+istad-common-domain = { module = "kh.edu.istad:istad-common-domain" }
+istad-common-swagger = { module = "kh.edu.istad:istad-common-swagger" }
 
 # ORDER SERVICE
 order-application-service = { module = "kh.edu.istad:order-application-service" }
