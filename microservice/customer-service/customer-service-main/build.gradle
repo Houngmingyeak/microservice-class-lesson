@@ -9,11 +9,12 @@ dependencyManagement {
     }
 }
 dependencies {
-    implementation 'kh.edu.istad:customer-domain-core'
-    implementation 'kh.edu.istad:customer-application-service'
-    implementation 'kh.edu.istad:customer-service-message'
-    implementation 'kh.edu.istad:customer-service-persistence'
-    implementation 'kh.edu.istad:customer-service-restapi'
+    implementation platform(libs.istad.bom)
+    implementation project(':customer-service-domain:customer-domain-core')
+    implementation project(':customer-service-domain:customer-application-service')
+    implementation project(':customer-service-message')
+    implementation project(':customer-service-persistence')
+    implementation project(':customer-service-restapi')
 //    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
