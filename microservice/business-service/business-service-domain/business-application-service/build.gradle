@@ -3,6 +3,6 @@ plugins {
 }
 
 dependencies {
-    api 'kh.edu.istad:business-domain-core'
+    api project(':business-service-domain:business-domain-core')
     implementation 'io.projectreactor:reactor-core'
 }
