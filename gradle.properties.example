@@ -1,0 +1,4 @@
+nexusUrl=http://localhost:8081
+nexusProxyUrl=http://localhost:8081/repository/maven-public/
+nexusUsername=YOUR_NEXUS_USERNAME
+nexusPassword=YOUR_NEXUS_PASSWORD
