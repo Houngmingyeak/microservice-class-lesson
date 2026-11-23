@@ -7,8 +7,18 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        // Use Nexus as proxy for all dependency resolution
+        maven {
+            name = 'Nexus'
+            url = providers.gradleProperty('nexusProxyUrl').getOrElse('http://localhost:8081/repository/maven-public/')
+            allowInsecureProtocol = true
+            credentials {
+                username = providers.gradleProperty('nexusUsername').getOrNull()
+                password = providers.gradleProperty('nexusPassword').getOrNull()
+            }
+        }
         gradlePluginPortal()
-        mavenCentral()
+        mavenCentral() // fallback
     }
 
     versionCatalogs {
