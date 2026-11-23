@@ -3,5 +3,6 @@ plugins {
 }
 
 dependencies {
+    api platform(libs.istad.bom)
     api 'kh.edu.istad:istad-common-domain'
 }
