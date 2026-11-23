@@ -49,6 +49,10 @@ publishing {
     }
 }
 
+tasks.withType(GenerateModuleMetadata).configureEach {
+    suppressedValidationErrors.add('dependencies-without-versions')
+}
+
 // Nexus repository (added after the module sets its own version)
 afterEvaluate {
     publishing {
