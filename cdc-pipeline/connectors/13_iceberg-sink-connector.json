@@ -1,0 +1,29 @@
+{
+  "name": "iceberg-sink-connector",
+  "config": {
+    "connector.class": "io.tabular.iceberg.connect.IcebergSinkConnector",
+    "tasks.max": "1",
+    "topics": "cdc_lakehouse.public.products",
+
+    "iceberg.catalog.type": "rest",
+    "iceberg.catalog.uri": "http://iceberg-rest:8181",
+    "iceberg.catalog.warehouse": "s3://lakehouse-warehouse/",
+    "iceberg.catalog.s3.endpoint": "http://rustfs:9000",
+    "iceberg.catalog.s3.path-style-access": "true",
+    "iceberg.catalog.client.region": "us-east-1",
+    "iceberg.catalog.s3.access-key-id": "rustfsadmin",
+    "iceberg.catalog.s3.secret-access-key": "rustfsadmin123",
+
+    "iceberg.tables": "lakehouse.products",
+    "iceberg.tables.auto-create": "true",
+    "iceberg.tables.evolve-schema-enabled": "true",
+    "iceberg.tables.write-format": "parquet",
+
+    "iceberg.table.cdc.field": "op",
+    "iceberg.table.upsert.enabled": "true",
+
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "postgres-sink-oracle-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+
+    "connection.url": "jdbc:postgresql://postgres-target:5432/target_db",
+    "connection.username": "postgres",
+    "connection.password": "postgres",
+
+    "topics": "cdc_oracle.DEBEZIUM.CUSTOMERS",
+    "table.name.format": "customers",
+
+    "insert.mode": "upsert",
+    "primary.key.mode": "record_key",
+    "primary.key.fields": "ID",
+    "schema.evolution": "basic",
+    "auto.create": "true",
+    "auto.evolve": "true",
+
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "rewrite",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true"
+  }
+}
