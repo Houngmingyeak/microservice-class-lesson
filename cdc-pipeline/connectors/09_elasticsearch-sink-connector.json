@@ -1,0 +1,22 @@
+{
+  "name": "elasticsearch-sink-connector",
+  "config": {
+    "connector.class": "io.aiven.kafka.connect.elasticsearch.ElasticsearchSinkConnector",
+    "tasks.max": "1",
+    "topics": "cdc_es.public.books,cdc_es.public.authors",
+    "connection.url": "http://elasticsearch:9200",
+    "type.name": "_doc",
+    "key.ignore": "false",
+    "schema.ignore": "false",
+    "behavior.on.null.values": "DELETE",
+    "write.method": "UPSERT",
+    "batch.size": "200",
+    "max.buffered.records": "500",
+    "flush.timeout.ms": "10000",
+    "transforms": "unwrap,keyExtract",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.keyExtract.type": "org.apache.kafka.connect.transforms.ValueToKey",
+    "transforms.keyExtract.fields": "id"
+  }
+}
