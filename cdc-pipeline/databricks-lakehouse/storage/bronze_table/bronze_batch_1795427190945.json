@@ -1,0 +1,66 @@
+[
+  {
+    "cdc_op": "c",
+    "cdc_op_name": "INSERT",
+    "entity_id": 1,
+    "source_db": "source_db",
+    "source_table": "products",
+    "source_lsn": 1001,
+    "source_ts_ms": 1700000001000,
+    "kafka_topic": "cdc_lakehouse.public.products",
+    "kafka_partition": 0,
+    "kafka_offset": 0,
+    "data_after": {
+      "id": 1,
+      "name": "4K Gaming Monitor",
+      "price": 499.0
+    },
+    "data_before": {},
+    "ingested_at": "2026-11-23T09:46:30.943899+00:00",
+    "is_deleted": false
+  },
+  {
+    "cdc_op": "u",
+    "cdc_op_name": "UPDATE",
+    "entity_id": 1,
+    "source_db": "source_db",
+    "source_table": "products",
+    "source_lsn": 1002,
+    "source_ts_ms": 1700000002000,
+    "kafka_topic": "cdc_lakehouse.public.products",
+    "kafka_partition": 0,
+    "kafka_offset": 1,
+    "data_after": {
+      "id": 1,
+      "name": "4K Gaming Monitor (Sale)",
+      "price": 449.0
+    },
+    "data_before": {
+      "id": 1,
+      "name": "4K Gaming Monitor",
+      "price": 499.0
+    },
+    "ingested_at": "2026-11-23T09:46:30.944493+00:00",
+    "is_deleted": false
+  },
+  {
+    "cdc_op": "d",
+    "cdc_op_name": "DELETE",
+    "entity_id": 1,
+    "source_db": "source_db",
+    "source_table": "products",
+    "source_lsn": 1003,
+    "source_ts_ms": 1700000003000,
+    "kafka_topic": "cdc_lakehouse.public.products",
+    "kafka_partition": 0,
+    "kafka_offset": 2,
+    "data_after": {},
+    "data_before": {
+      "id": 1,
+      "name": "4K Gaming Monitor",
+      "price": 449.0
+    },
+    "ingested_at": "2026-11-23T09:46:30.945236+00:00",
+    "is_deleted": true
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "name": "Apple MacBook Air M3 (Space Gray)",
+    "category": "Laptops",
+    "price": 999.0,
+    "stock_qty": 18,
+    "created_at": "2026-11-23 11:00:00",
+    "updated_at": "2026-11-23 11:30:00",
+    "last_synced_at": "2026-11-23T09:47:25.075303+00:00"
+  }
+]
