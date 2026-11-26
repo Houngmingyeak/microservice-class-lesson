@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "analyzer": {
+        "autocomplete_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": ["lowercase", "edge_ngram_filter"]
+        }
+      },
+      "filter": {
+        "edge_ngram_filter": {
+          "type": "edge_ngram",
+          "min_gram": 2,
+          "max_gram": 20
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "author_id": {
+        "type": "integer"
+      },
+      "name": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          },
+          "autocomplete": {
+            "type": "text",
+            "analyzer": "autocomplete_analyzer"
+          }
+        }
+      },
+      "email": {
+        "type": "keyword"
+      },
+      "bio": {
+        "type": "text"
+      },
+      "total_books": {
+        "type": "integer"
+      },
+      "books": {
+        "type": "nested",
+        "properties": {
+          "book_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "isbn": {
+            "type": "keyword"
+          },
+          "genre": {
+            "type": "keyword"
+          },
+          "price": {
+            "type": "double"
+          },
+          "published_year": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "date"
+          }
+        }
+      },
+      "created_at": {
+        "type": "date"
+      },
+      "updated_at": {
+        "type": "date"
+      },
+      "last_synced_at": {
+        "type": "date"
+      }
+    }
+  }
+}
