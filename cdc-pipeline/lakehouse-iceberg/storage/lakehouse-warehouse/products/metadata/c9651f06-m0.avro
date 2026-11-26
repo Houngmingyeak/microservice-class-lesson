@@ -1,0 +1,15 @@
+{
+  "manifest_file": "metadata/c9651f06-m0.avro",
+  "snapshot_id": 1795427069980,
+  "sequence_number": 3,
+  "added_data_files_count": 1,
+  "existing_data_files_count": 0,
+  "deleted_data_files_count": 0,
+  "records_count": 2,
+  "data_file": {
+    "file_path": "s3://lakehouse-warehouse/products/data/00000-3-c9651f06.parquet",
+    "file_format": "PARQUET",
+    "record_count": 2,
+    "file_size_in_bytes": 431
+  }
+}

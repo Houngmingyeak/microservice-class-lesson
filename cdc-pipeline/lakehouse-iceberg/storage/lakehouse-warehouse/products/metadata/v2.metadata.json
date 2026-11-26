@@ -1,0 +1,81 @@
+{
+  "format-version": 2,
+  "table-uuid": "4fbc07d0-8d57-4a98-bc21-3b94f49cfb15",
+  "location": "s3://lakehouse-warehouse/products",
+  "last-sequence-number": 2,
+  "last-updated-ms": 1795427069978,
+  "last-column-id": 7,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        {
+          "id": 1,
+          "name": "id",
+          "required": true,
+          "type": "int"
+        },
+        {
+          "id": 2,
+          "name": "name",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "id": 3,
+          "name": "category",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "id": 4,
+          "name": "price",
+          "required": true,
+          "type": "double"
+        },
+        {
+          "id": 5,
+          "name": "stock_qty",
+          "required": true,
+          "type": "int"
+        },
+        {
+          "id": 6,
+          "name": "created_at",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "id": 7,
+          "name": "updated_at",
+          "required": false,
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [
+    {
+      "spec-id": 0,
+      "fields": []
+    }
+  ],
+  "current-snapshot-id": 1795427067366,
+  "snapshots": [
+    {
+      "snapshot-id": 1795427067366,
+      "sequence-number": 2,
+      "timestamp-ms": 1795427069978,
+      "manifest-list": "s3://lakehouse-warehouse/products/metadata/98cc5dd4-m0.avro",
+      "summary": {
+        "operation": "overwrite",
+        "added-records": "2",
+        "total-records": "2",
+        "engine-name": "Debezium-Iceberg-Sink"
+      }
+    }
+  ]
+}
