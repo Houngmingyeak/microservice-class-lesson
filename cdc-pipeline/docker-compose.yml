@@ -1,0 +1,280 @@
+services:
+
+  # ============================================================
+  # ZOOKEEPER (required by Debezium Kafka)
+  # ============================================================
+  zookeeper:
+    image: quay.io/debezium/zookeeper:2.5
+    container_name: cdc-zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # APACHE KAFKA
+  # ============================================================
+  kafka:
+    image: quay.io/debezium/kafka:2.5
+    container_name: cdc-kafka
+    ports:
+      - "9092:9092"
+      - "29093:29093"
+    depends_on:
+      - zookeeper
+    environment:
+      ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_BROKER_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # DEBEZIUM KAFKA CONNECT (with MongoDB Sink plugin)
+  # ============================================================
+  debezium-connect:
+    build:
+      context: ./connect
+      dockerfile: Dockerfile
+    container_name: cdc-connect
+    ports:
+      - "8083:8083"
+    depends_on:
+      - kafka
+      - oracle-db
+      - postgres-source
+      - postgres-target
+      - mongodb
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: cdc_connect_configs
+      OFFSET_STORAGE_TOPIC: cdc_connect_offsets
+      STATUS_STORAGE_TOPIC: cdc_connect_statuses
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      KEY_CONVERTER_SCHEMAS_ENABLE: "true"
+      VALUE_CONVERTER_SCHEMAS_ENABLE: "true"
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 1 — SOURCE: Oracle Database (CDC Source)
+  # ============================================================
+  oracle-db:
+    image: gvenzl/oracle-free:23-slim
+    container_name: cdc-oracle
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: oracle
+      APP_USER: debezium
+      APP_USER_PASSWORD: dbz
+    volumes:
+      - ./oracle/01_setup_archivelog.sql:/docker-entrypoint-initdb.d/01_setup_archivelog.sql:ro
+      - ./oracle/02_setup_debezium_user.sql:/docker-entrypoint-initdb.d/02_setup_debezium_user.sql:ro
+      - ./oracle/03_create_sample_data.sql:/docker-entrypoint-initdb.d/03_create_sample_data.sql:ro
+      - oracle-data:/opt/oracle/oradata
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 2 — SOURCE: PostgreSQL (CSV Source DB)
+  # Debezium captures changes from this DB → Kafka → Target PG
+  # ============================================================
+  postgres-source:
+    image: postgres:16-alpine
+    container_name: cdc-pg-source
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: source_db
+    command: >
+      postgres
+        -c wal_level=logical
+        -c max_wal_senders=4
+        -c max_replication_slots=4
+    volumes:
+      - ./postgres/01_init_source.sql:/docker-entrypoint-initdb.d/01_init_source.sql:ro
+      - pg-source-data:/var/lib/postgresql/data
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # SHARED TARGET: PostgreSQL (Destination for Pipeline 1 & 2)
+  # ============================================================
+  postgres-target:
+    image: postgres:16-alpine
+    container_name: cdc-pg-target
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: target_db
+    volumes:
+      - ./postgres/02_init_target.sql:/docker-entrypoint-initdb.d/01_init_target.sql:ro
+      - pg-target-data:/var/lib/postgresql/data
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 3 — SOURCE: PostgreSQL (for PG → MongoDB CDC)
+  # Separate PG instance with relational data + relationships
+  # ============================================================
+  postgres-mongo-source:
+    image: postgres:16-alpine
+    container_name: cdc-pg-mongo-source
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: relational_db
+    command: >
+      postgres
+        -c wal_level=logical
+        -c max_wal_senders=4
+        -c max_replication_slots=4
+    volumes:
+      - ./postgres/03_init_relational.sql:/docker-entrypoint-initdb.d/01_init_relational.sql:ro
+      - pg-mongo-source-data:/var/lib/postgresql/data
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 3 — TARGET: MongoDB
+  # ============================================================
+  # PIPELINE 3 — TARGET: MongoDB
+  # ============================================================
+  mongodb:
+    image: mongo:7
+    container_name: cdc-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongod
+      MONGO_INITDB_ROOT_PASSWORD: mongod
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 4 — TARGET: Elasticsearch (Full-Text Search)
+  # ============================================================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: cdc-elasticsearch
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 4 — KIBANA: Search Dashboard UI
+  # ============================================================
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.0
+    container_name: cdc-kibana
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 6 — OBJECT STORAGE: RustFS (S3-Compatible Lakehouse Storage)
+  # ============================================================
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: cdc-rustfs
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - RUSTFS_ACCESS_KEY=rustfsadmin
+      - RUSTFS_SECRET_KEY=rustfsadmin123
+      - MINIO_ROOT_USER=rustfsadmin
+      - MINIO_ROOT_PASSWORD=rustfsadmin123
+    volumes:
+      - rustfs-data:/data
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # PIPELINE 6 — ICEBERG REST CATALOG
+  # ============================================================
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.5.0
+    container_name: cdc-iceberg-catalog
+    ports:
+      - "8181:8181"
+    depends_on:
+      - rustfs
+    environment:
+      - CATALOG_WAREHOUSE=s3://lakehouse-warehouse/
+      - CATALOG_IO__IMPL=org.apache.iceberg.aws.s3.S3FileIO
+      - CATALOG_S3_ENDPOINT=http://rustfs:9000
+      - CATALOG_S3_PATH__STYLE__ACCESS=true
+      - AWS_ACCESS_KEY_ID=rustfsadmin
+      - AWS_SECRET_ACCESS_KEY=rustfsadmin123
+      - AWS_REGION=us-east-1
+    networks:
+      - cdc-net
+
+  # ============================================================
+  # KAFKA UI — Monitor topics, connectors, consumers
+  # ============================================================
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: cdc-kafka-ui
+    ports:
+      - "18081:8080"
+    depends_on:
+      - kafka
+      - debezium-connect
+    environment:
+      KAFKA_CLUSTERS_0_NAME: cdc-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: debezium-connect
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://debezium-connect:8083
+      DYNAMIC_CONFIG_ENABLED: "true"
+    networks:
+      - cdc-net
+
+volumes:
+  oracle-data:
+  pg-source-data:
+  pg-target-data:
+  pg-mongo-source-data:
+  mongo-data:
+  elasticsearch-data:
+  rustfs-data:
+
+networks:
+  cdc-net:
+    driver: bridge
