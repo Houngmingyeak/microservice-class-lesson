@@ -1,0 +1,38 @@
+CONNECT sys/oracle@FREEPDB1 AS SYSDBA;
+
+-- Grant permissions to c##dbzuser inside PDB
+GRANT SELECT ANY TABLE TO c##dbzuser;
+GRANT SELECT_CATALOG_ROLE TO c##dbzuser;
+GRANT EXECUTE_CATALOG_ROLE TO c##dbzuser;
+
+-- Connect as application user 'debezium'
+CONNECT debezium/dbz@FREEPDB1;
+
+-- Create sample table CUSTOMERS
+CREATE TABLE CUSTOMERS (
+    ID NUMBER(10) PRIMARY KEY,
+    FIRST_NAME VARCHAR2(100) NOT NULL,
+    LAST_NAME VARCHAR2(100) NOT NULL,
+    EMAIL VARCHAR2(255) UNIQUE NOT NULL,
+    PHONE_NUMBER VARCHAR2(50),
+    CITY VARCHAR2(100),
+    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UPDATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Enable supplemental log data for all columns on this table
+ALTER TABLE CUSTOMERS ADD SUPPLEMENTAL LOG DATA (ALL) COLUMNS;
+
+-- Insert initial sample records
+INSERT INTO CUSTOMERS (ID, FIRST_NAME, LAST_NAME, EMAIL, PHONE_NUMBER, CITY) 
+VALUES (1, 'Dara', 'Sok', 'dara.sok@istad.co', '+85512345678', 'Phnom Penh');
+
+INSERT INTO CUSTOMERS (ID, FIRST_NAME, LAST_NAME, EMAIL, PHONE_NUMBER, CITY) 
+VALUES (2, 'Bopha', 'Chan', 'bopha.chan@istad.co', '+85598765432', 'Siem Reap');
+
+INSERT INTO CUSTOMERS (ID, FIRST_NAME, LAST_NAME, EMAIL, PHONE_NUMBER, CITY) 
+VALUES (3, 'Vireak', 'Keo', 'vireak.keo@istad.co', '+85588776655', 'Battambang');
+
+COMMIT;
+
+EXIT;
