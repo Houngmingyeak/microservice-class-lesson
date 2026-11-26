@@ -1,0 +1,32 @@
+{
+  "name": "mongo-sink-authors-connector",
+  "config": {
+    "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
+    "tasks.max": "1",
+
+    "connection.uri": "mongodb://mongod:mongod@mongodb:27017/?authSource=admin",
+    "database": "cdc_library",
+
+    "topics": "cdc_mongo.public.authors",
+    "collection": "authors",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true",
+
+    "transforms": "unwrap,extractKey,hoistKey",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.extractKey.type": "org.apache.kafka.connect.transforms.ExtractField$Key",
+    "transforms.extractKey.field": "id",
+    "transforms.hoistKey.type": "org.apache.kafka.connect.transforms.HoistField$Key",
+    "transforms.hoistKey.field": "_id",
+
+    "document.id.strategy": "com.mongodb.kafka.connect.sink.processor.id.strategy.ProvidedInKeyStrategy",
+    "document.id.strategy.overwrite.existing": "true",
+    "writemodel.strategy": "com.mongodb.kafka.connect.sink.writemodel.strategy.ReplaceOneDefaultStrategy",
+
+    "delete.on.null.values": "true"
+  }
+}

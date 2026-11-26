@@ -1,0 +1,32 @@
+{
+  "name": "pg-source-mongo-authors-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+
+    "database.hostname": "postgres-mongo-source",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "postgres",
+    "database.dbname": "relational_db",
+
+    "topic.prefix": "cdc_mongo",
+    "table.include.list": "public.authors,public.books",
+    "publication.name": "dbz_publication",
+
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_mongo_slot",
+    "snapshot.mode": "initial",
+
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-changes.pg-mongo",
+
+    "tombstones.on.delete": "true",
+    "decimal.handling.mode": "double",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "true"
+  }
+}
