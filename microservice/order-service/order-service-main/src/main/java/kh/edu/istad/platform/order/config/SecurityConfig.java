@@ -20,6 +20,8 @@ public class SecurityConfig {
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/actuator/**").permitAll()
+                        .pathMatchers("/api/messages/**").permitAll()
+                        .pathMatchers("/api/test/**").permitAll()
                         .anyExchange().authenticated()
                 )
                 .securityContextRepository((NoOpServerSecurityContextRepository.getInstance()))
