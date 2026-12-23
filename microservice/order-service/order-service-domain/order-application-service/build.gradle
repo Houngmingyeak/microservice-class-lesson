@@ -5,4 +5,5 @@ plugins {
 dependencies {
     api project(':order-service-domain:order-domain-core')
     api 'io.projectreactor:reactor-test'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
 }
