@@ -7,6 +7,8 @@ spring:
     name: order-service
   profiles:
     active: dev
+  kafka:
+    bootstrap-servers: localhost:29092,localhost:29094,localhost:29096
   config:
     import: "optional:consul:localhost:8500"
   debug: true
